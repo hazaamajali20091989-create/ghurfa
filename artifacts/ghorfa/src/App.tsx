@@ -3,10 +3,14 @@ import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/reac
 import { ClerkProvider, SignIn, SignUp, Show, useAuth, useClerk, useUser } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
 import { shadcn } from '@clerk/themes';
-import { Link, Route, Router as WouterRouter, Switch, useLocation, useRoute } from 'wouter';
+import { Link, Route, Router as WouterRouter, Switch, useLocation, useRoute, useSearch } from 'wouter';
+import { basePath, Brand, ConceptNotice, PageFrame, VerifyChip } from '@/components/layout';
+import { ModeSwitch, SalesPage, SaleDetailPage } from '@/pages/sales';
+import { RoommatesPage } from '@/pages/roommates';
+import { FuturePreviewPage, VisionPage } from '@/pages/vision';
 import {
   ArrowLeft, ArrowUpLeft, Bath, BedDouble, Bookmark, Check, ChevronDown, CircleHelp, DoorOpen,
-  Heart, Home, House, KeyRound, MapPin, Menu, MessageCircle, Plus, Search, ShieldCheck, SlidersHorizontal, Sofa,
+  Heart, Home, House, KeyRound, MapPin, MessageCircle, Plus, Search, ShieldCheck, SlidersHorizontal, Sofa,
   Square, Star, Users, X
 } from 'lucide-react';
 import {
@@ -21,7 +25,6 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import './index.css';
 
 const queryClient = new QueryClient();
-const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 const clerkPubKey = publishableKeyFromHost(window.location.hostname, import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
 
@@ -35,46 +38,6 @@ const words: Record<string, string> = {
 const pricePeriod: Record<string, string> = { month: 'شهرياً', week: 'أسبوعياً', day: 'يومياً' };
 const money = (amount: number) => new Intl.NumberFormat('ar-JO', { maximumFractionDigits: 0 }).format(amount);
 const imageSrc = (path: string) => path.startsWith('/objects/') ? `/api/storage${path}` : path;
-
-function Brand() {
-  return <Link href="/" className="brand" data-testid="link-brand" aria-label="غرفة - الصفحة الرئيسية">
-    <span className="brand-mark"><span /></span><span className="brand-name">غُرفة</span>
-  </Link>;
-}
-
-function Header() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const { signOut } = useClerk();
-  return <header className="site-header" dir="rtl">
-    <div className="header-inner">
-      <Brand />
-      <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="فتح القائمة" data-testid="button-menu"><Menu size={21}/></button>
-      <nav className={`main-nav ${menuOpen ? 'is-open' : ''}`} aria-label="التنقل الرئيسي">
-        <Link href="/" data-testid="link-home">الرئيسية</Link>
-        <Link href="/listings" data-testid="link-listings">دور على سكن</Link>
-        <Link href="/favorites" data-testid="link-favorites">المحفوظات</Link>
-        <Link href="/owner" data-testid="link-owner">للمالكين</Link>
-      </nav>
-      <div className="header-actions">
-        <Show when="signed-out"><Link href="/sign-in" className="sign-link" data-testid="link-sign-in">دخول</Link><Link href="/sign-up" className="button button-primary button-small" data-testid="link-sign-up">ابدأ حسابك</Link></Show>
-        <Show when="signed-in"><button className="sign-link" onClick={() => signOut({ redirectUrl: basePath || '/' })} data-testid="button-sign-out">تسجيل الخروج</button><Link href="/owner" className="button button-primary button-small" data-testid="link-my-account">حسابي</Link></Show>
-      </div>
-    </div>
-  </header>;
-}
-
-function Footer() {
-  return <footer className="site-footer" dir="rtl">
-    <div className="footer-main"><Brand/><p>مكانك بين الناس اللي بتحبهم، وراحة بال من أول خطوة.</p><div className="footer-links">
-      <Link href="/listings" data-testid="footer-link-search">كل السكن</Link><Link href="/owner" data-testid="footer-link-owner">اعرض سكنك</Link><Link href="/favorites" data-testid="footer-link-favorites">محفوظاتك</Link>
-    </div></div>
-    <div className="footer-bottom"><span>غرفة، بيتك و مطرحك.</span><span>من الأردن، وإلك.</span></div>
-  </footer>;
-}
-
-function PageFrame({ children, footer = true }: { children: ReactNode; footer?: boolean }) {
-  return <div className="app-frame" dir="rtl"><Header/><main>{children}</main>{footer && <Footer/>}</div>;
-}
 
 function SkeletonGrid() {
   return <div className="listing-grid" aria-label="جاري تحميل السكن" data-testid="loading-listings">{[0, 1, 2].map((i) => <div className="skeleton-card" key={i}><div className="skeleton-image"/><div className="skeleton-line wide"/><div className="skeleton-line"/></div>)}</div>;
@@ -100,8 +63,9 @@ function ListingCard({ listing, saved = false, onFavorite }: { listing: Listing;
       <div className="listing-place"><MapPin size={14}/><span data-testid={`text-location-${listing.id}`}>{listing.area}، {listing.city}</span></div>
       <Link href={`/listings/${listing.id}`} className="listing-title" data-testid={`text-title-${listing.id}`}>{listing.title}</Link>
       <div className="listing-meta"><span><BedDouble size={15}/>{listing.bedrooms} غرف</span><span><Bath size={15}/>{listing.bathrooms} حمام</span>{listing.sizeSqm ? <span><Square size={14}/>{listing.sizeSqm} م²</span> : null}</div>
-      <div className="listing-price"><b><span>{money(listing.priceJod)}</span> د.أ</b><small>{pricePeriod[listing.pricePeriod]}</small></div>
-      {listing.verified && <div className="verified-label"><ShieldCheck size={14}/> سكن موثّق</div>}
+      <div className="listing-price"><b><span>{money(listing.priceJod)}</span> د.أ</b><small>إيجار {pricePeriod[listing.pricePeriod]}</small></div>
+      <p className="card-term"><KeyRound size={13}/>للإيجار · {pricePeriod[listing.pricePeriod]} · {listing.furnished ? 'مفروش' : 'غير مفروش'} · حتى {listing.accommodates} أشخاص</p>
+      <div className="verify-row"><VerifyChip ok={listing.verified} label="العقار"/><VerifyChip ok={null} label="المالك"/></div>
     </div>
   </article>;
 }
@@ -131,9 +95,10 @@ function ListingResults({ params, title = 'أماكن ممكن تعجبك' }: { 
 
 function SearchForm({ compact = false }: { compact?: boolean }) {
   const [, setLocation] = useLocation();
-  const [q, setQ] = useState('');
-  const [city, setCity] = useState('');
-  const [type, setType] = useState('');
+  const initial = new URLSearchParams(useSearch());
+  const [q, setQ] = useState(initial.get('q') ?? '');
+  const [city, setCity] = useState(initial.get('city') ?? '');
+  const [type, setType] = useState(initial.get('type') ?? '');
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const search = new URLSearchParams();
@@ -144,63 +109,73 @@ function SearchForm({ compact = false }: { compact?: boolean }) {
   };
   return <form className={`search-panel ${compact ? 'search-compact' : ''}`} onSubmit={submit} dir="rtl" data-testid="form-search">
     <label className="search-field"><span>كلمة أو منطقة</span><div><Search size={18}/><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="مثلاً: قريب من الجامعة" data-testid="input-search-query"/></div></label>
-    <label className="search-field"><span>وين؟</span><div><MapPin size={18}/><select value={city} onChange={(e) => setCity(e.target.value)} data-testid="select-city"><option value="">كل المدن</option><option value="عمان">عمّان</option><option value="إربد">إربد</option><option value="الزرقاء">الزرقاء</option><option value="السلط">السلط</option></select><ChevronDown size={15}/></div></label>
+    <label className="search-field"><span>وين؟</span><div><MapPin size={18}/><select value={city} onChange={(e) => setCity(e.target.value)} data-testid="select-city"><option value="">كل المدن</option><option value="عمّان">عمّان</option><option value="إربد">إربد</option><option value="الزرقاء">الزرقاء</option><option value="السلط">السلط</option></select><ChevronDown size={15}/></div></label>
     <label className="search-field"><span>نوع السكن</span><div><House size={17}/><select value={type} onChange={(e) => setType(e.target.value)} data-testid="select-type"><option value="">كل الأنواع</option>{Object.entries(words).map(([value, text]) => <option key={value} value={value}>{text}</option>)}</select><ChevronDown size={15}/></div></label>
     <button className="button button-primary search-submit" type="submit" data-testid="button-search"><Search size={17}/> دورلي</button>
   </form>;
 }
 
 function HomePage() {
+  const [mode, setMode] = useState<'rent' | 'sale'>('rent');
+  const [, setLocation] = useLocation();
   return <PageFrame>
-    <section className="hero" dir="rtl">
-      <div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/>
-      <div className="hero-copy page-enter"><div className="hero-kicker"><span className="kicker-dot"/> بيوت حقيقية، من ناس من هون</div>
-        <h1>وين بدك<br/><em>تسكن؟</em></h1><p>من غرفة قريبة عالجامعة لشقة تصير بيتك — بتلاقي مطرحك، على مهلك.</p>
-        <div className="hero-tagline">بيتك و مطرحك <span>—</span> من أول بحث</div>
+    <section className="hero hero-photo" dir="rtl" style={{ backgroundImage: `linear-gradient(180deg, rgba(15,45,82,.55), rgba(15,45,82,.92)), url(${basePath}/amman-dusk.jpg)` }}>
+      <div className="hero-copy page-enter">
+        <div className="hero-kicker"><span className="kicker-dot"/> سكن طلاب، عائلات، ورفقاء سكن في الأردن</div>
+        <h1>مكانك<br/><em>يبدأ من هنا.</em></h1>
+        <p>اختر البداية: تستأجر، تشتري، أو تلاقي رفيق سكن قريب من جامعتك.</p>
+        <div className="start-choice" role="group" aria-label="ابدأ بالإيجار أو الشراء">
+          <button className={mode === 'rent' ? 'is-on' : ''} onClick={() => setMode('rent')} data-testid="button-start-rent"><KeyRound size={18}/><b>بدي أستأجر</b><small>إيجار شهري أو أسبوعي</small></button>
+          <button className={mode === 'sale' ? 'is-on' : ''} onClick={() => setMode('sale')} data-testid="button-start-sale"><House size={18}/><b>بدي أشتري</b><small>سعر إجمالي · معاينة</small></button>
+        </div>
+        {mode === 'sale' && <button className="button button-light hero-go" onClick={() => setLocation('/buy')} data-testid="button-go-sale">تصفح عقارات البيع <ArrowUpLeft size={16}/></button>}
       </div>
-      <div className="hero-art" aria-hidden="true"><div className="arch-sun"/><div className="arch-panel"><div className="window-shape"><i/><i/><i/><i/></div><div className="arch-door"/><div className="arch-plant"><span/><span/><span/><b/></div></div><div className="art-caption"><span className="caption-mark"><KeyRound size={15}/></span><span>المكان الصح<br/><b>ببلّش من هون</b></span></div></div>
-      <div className="hero-bottom"><span>سكن بأجواء أردنية</span><span className="hero-line"/></div>
     </section>
-    <div className="search-wrap"><SearchForm/></div>
-    <ListingResults title="أماكن دافئة، جاهزة إلك" />
-    <section className="local-note" dir="rtl"><div className="note-mark"><MapPin size={25}/></div><div><span className="eyebrow">من عمّان لإربد، ومن كل مطرح</span><h2>مش بس إعلان.<br/>بداية حكاية جديدة.</h2></div><p>منصة محلية بتقرّبك من أصحاب السكن، وبتخلّي قرارك أسهل وأوضح. اسأل، شوف، واختار اللي بناسبك.</p><Link href="/listings" className="button button-outline" data-testid="link-explore">اكتشف السكن <ArrowUpLeft size={16}/></Link></section>
-    <section className="how-section" dir="rtl"><div className="how-head"><span className="eyebrow">على راحتك، خطوة خطوة</span><h2>من البحث للمفتاح.</h2></div><div className="how-steps">
-      <div className="how-step"><span className="step-num">١</span><Search/><h3>احكي لنا شو بدك</h3><p>حدّد المدينة، المنطقة، ونوع السكن اللي ببالك.</p></div>
-      <div className="how-step"><span className="step-num">٢</span><DoorOpen/><h3>تعرّف على المكان</h3><p>شوف التفاصيل والصور وتواصل مباشرة مع المالك.</p></div>
-      <div className="how-step"><span className="step-num">٣</span><KeyRound/><h3>خليها مطرحك</h3><p>اختار المكان اللي بتحسّه إلك، والباقي بيهون.</p></div>
+    {mode === 'rent' && <div className="search-wrap"><SearchForm/></div>}
+    <div className="concept-wrap"><ConceptNotice/></div>
+    <section className="quick-tiles" dir="rtl">
+      <Link href="/listings?type=student_housing" className="tile" data-testid="tile-student"><DoorOpen/><b>سكن الطلاب</b><span>قريب من الجامعة</span></Link>
+      <Link href="/roommates" className="tile tile-accent" data-testid="tile-roommates"><Users/><b>رفيق سكن</b><span>موافقة متبادلة قبل المحادثة</span></Link>
+      <Link href="/buy" className="tile" data-testid="tile-buy"><House/><b>للبيع</b><span>سعر إجمالي وشروط</span></Link>
+      <Link href="/vision" className="tile" data-testid="tile-vision"><Star/><b>القادم</b><span>فنادق، خدمات، استثمار</span></Link>
+    </section>
+    <ListingResults title="أماكن للإيجار، جاهزة إلك" />
+    <section className="local-note" dir="rtl"><div className="note-mark"><ShieldCheck size={25}/></div><div><span className="eyebrow">ثقة بدون تعقيد</span><h2>المالك شي، والعقار شي.</h2></div><p>نعرض حالة تحقق المالك وحالة العقار كل وحدة لحالها. ما بنطلب صورة هوية أو فيديو كشرط لاستخدام غرفة.</p><Link href="/roommates" className="button button-outline" data-testid="link-explore">جرّب مطابقة الرفقاء <ArrowUpLeft size={16}/></Link></section>
+    <section className="how-section" dir="rtl"><div className="how-head"><span className="eyebrow">خارطة الطريق</span><h2>خمس مراحل، بدون استعجال.</h2></div><div className="how-steps five">
+      {['سكن الطلاب والإيجار والرفقاء', 'البيع', 'الفنادق والإقامات القصيرة', 'خدمات السكن', 'الاستثمار بعد المراجعة القانونية'].map((t, i) => <Link href="/vision" className="how-step" key={t} data-testid={`home-phase-${i + 1}`}><span className="step-num">{i + 1}</span><h3>{t}</h3><p>{i === 0 ? 'متاح الآن' : i === 1 ? 'معاينة تجريبية' : 'غير مفعّل بعد'}</p></Link>)}
     </div></section>
-    <section className="owner-callout" dir="rtl"><div className="owner-ornament"><House size={60}/></div><div><span className="eyebrow">عندك مكان فاضي؟</span><h2>خلّيه بيت حدا.</h2><p>اعرض سكنك ووصل لناس عم تدور على مكان ترتاح فيه.</p></div><Link href="/owner" className="button button-light" data-testid="link-owner-cta">اعرض سكنك <ArrowUpLeft size={16}/></Link></section>
+    <section className="owner-callout" dir="rtl"><div className="owner-ornament"><House size={60}/></div><div><span className="eyebrow">عندك مكان فاضي؟</span><h2>خلّيه بيت حدا.</h2><p>اعرض سكنك للإيجار ووصل لطلاب وعائلات عم تدور على مكان.</p></div><Link href="/owner" className="button button-light" data-testid="link-owner-cta">اعرض سكنك <ArrowUpLeft size={16}/></Link></section>
   </PageFrame>;
 }
 
 function ListingSearchPage() {
-  const [location] = useLocation();
+  const search = useSearch();
   const params = useMemo(() => {
-    const sp = new URLSearchParams(location.split('?')[1] || '');
+    const sp = new URLSearchParams(search);
     return {
       q: sp.get('q') || undefined, city: sp.get('city') || undefined, type: (sp.get('type') || undefined) as ListListingsParams['type'],
       area: sp.get('area') || undefined, maxPrice: sp.get('maxPrice') ? Number(sp.get('maxPrice')) : undefined,
       furnished: sp.get('furnished') === 'true' ? true : sp.get('furnished') === 'false' ? false : undefined,
       sort: (sp.get('sort') || 'recommended') as ListListingsParams['sort'],
     };
-  }, [location]);
+  }, [search]);
   const [maxPrice, setMaxPrice] = useState(params.maxPrice ? String(params.maxPrice) : '');
   const [furnished, setFurnished] = useState(params.furnished === true ? 'yes' : params.furnished === false ? 'no' : '');
   const [, setLocation] = useLocation();
   const apply = (e: FormEvent) => {
     e.preventDefault();
-    const next = new URLSearchParams(location.split('?')[1] || '');
+    const next = new URLSearchParams(search);
     maxPrice ? next.set('maxPrice', maxPrice) : next.delete('maxPrice');
     furnished ? next.set('furnished', furnished === 'yes' ? 'true' : 'false') : next.delete('furnished');
     setLocation(`/listings?${next.toString()}`);
   };
   const clear = () => { setMaxPrice(''); setFurnished(''); setLocation('/listings'); };
-  return <PageFrame><div className="results-page page-enter" dir="rtl"><div className="results-intro"><span className="eyebrow">مساحات على مقاسك</span><h1>خلّينا نلاقي مطرحك.</h1><p>اختار اللي بناسب يومك وميزانيتك.</p></div>
+  return <PageFrame><div className="results-page page-enter" dir="rtl"><ModeSwitch mode="rent"/><div className="results-intro"><span className="eyebrow">للإيجار · بيانات حقيقية من المالكين</span><h1>خلّينا نلاقي مطرحك.</h1><p>أسعار إيجار دورية مع شروط واضحة لكل إعلان.</p></div>
     <SearchForm compact/>
-    <div className="results-layout"><aside className="filter-panel"><div className="filter-title"><SlidersHorizontal size={17}/><b>فلتر النتائج</b></div><form onSubmit={apply}>
-      <label className="form-label">أعلى سعر بالشهر <div className="input-affix"><input inputMode="numeric" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} placeholder="مثلاً ٢٥٠" data-testid="input-max-price"/><span>د.أ</span></div></label>
+    <div className="results-layout"><aside className="filter-panel"><div className="filter-title"><SlidersHorizontal size={17}/><b>فلتر النتائج</b></div><form onSubmit={apply} key={search}>
+      <label className="form-label">أعلى إيجار <div className="input-affix"><input inputMode="numeric" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} placeholder="مثلاً ٢٥٠" data-testid="input-max-price"/><span>د.أ</span></div></label>
       <label className="form-label">مفروش؟<select value={furnished} onChange={(e) => setFurnished(e.target.value)} data-testid="select-furnished"><option value="">الكل</option><option value="yes">مفروش</option><option value="no">غير مفروش</option></select></label>
-      <label className="form-label">ترتيب حسب<select value={params.sort} onChange={(e) => { const s = new URLSearchParams(location.split('?')[1] || ''); e.target.value ? s.set('sort', e.target.value) : s.delete('sort'); setLocation(`/listings?${s.toString()}`); }} data-testid="select-sort"><option value="recommended">الأقرب لطلبك</option><option value="price_asc">السعر: الأقل أولاً</option><option value="price_desc">السعر: الأعلى أولاً</option></select></label>
+      <label className="form-label">ترتيب حسب<select value={params.sort} onChange={(e) => { const s = new URLSearchParams(search); e.target.value ? s.set('sort', e.target.value) : s.delete('sort'); setLocation(`/listings?${s.toString()}`); }} data-testid="select-sort"><option value="recommended">الأقرب لطلبك</option><option value="price_asc">السعر: الأقل أولاً</option><option value="price_desc">السعر: الأعلى أولاً</option></select></label>
       <button type="submit" className="button button-primary filter-apply" data-testid="button-apply-filters">طبّق الفلاتر</button><button type="button" onClick={clear} className="filter-clear" data-testid="button-clear-filters">مسح الفلاتر</button>
     </form></aside><div className="results-content"><ListingResults params={params} title="نتائج البحث"/></div></div>
   </div></PageFrame>;
@@ -249,8 +224,10 @@ function ListingDetailPage() {
       ].map((fact, i) => <div className="fact" key={i}>{fact.icon}<span>{fact.text}</span></div>)}</div>
       <section className="detail-block"><span className="eyebrow">عن المكان</span><h2>مساحة تقدر تسميها بيت</h2><p data-testid="text-description">{listing.description}</p></section>
       {listing.amenities?.length > 0 && <section className="detail-block"><span className="eyebrow">تفاصيل بتفرق</span><h2>المرافق</h2><div className="amenity-list">{listing.amenities.map((item, i) => <span key={item} data-testid={`text-amenity-${i}`}><Check size={15}/>{item}</span>)}</div></section>}
-      <section className="detail-block owner-card"><div className="owner-avatar">{listing.ownerName?.slice(0, 1) || 'غ'}</div><div><span className="eyebrow">مضيفك</span><h3>{listing.ownerName}</h3><div className="rating"><Star size={14} fill="currentColor"/>{listing.rating?.toFixed(1)} <span>({listing.reviewCount} تقييم)</span></div></div>{listing.verified && <span className="verified-badge"><ShieldCheck size={15}/> موثّق</span>}</section>
-    </div><aside className="inquiry-card"><span className="eyebrow">مناسب إلك؟</span><div className="detail-price"><b>{money(listing.priceJod)} <small>د.أ</small></b><span>{pricePeriod[listing.pricePeriod]}</span></div><div className="inquiry-rule"/>
+      <section className="detail-block owner-card"><div className="owner-avatar">{listing.ownerName?.slice(0, 1) || 'غ'}</div><div><span className="eyebrow">مضيفك</span><h3>{listing.ownerName}</h3><div className="rating"><Star size={14} fill="currentColor"/>{listing.rating?.toFixed(1)} <span>({listing.reviewCount} تقييم)</span></div></div></section>
+      <section className="detail-block"><span className="eyebrow">شروط الإيجار</span><h2>قبل ما تتفق</h2><ul className="terms-list" data-testid="list-rent-terms"><li>الإيجار {money(listing.priceJod)} د.أ {pricePeriod[listing.pricePeriod]}</li><li>{listing.furnished ? 'مفروش' : 'غير مفروش'}، يتسع حتى {listing.accommodates} أشخاص</li><li>{listing.available ? 'متاح حالياً' : 'غير متاح حالياً'}</li><li>مدة العقد والتأمين يُتفق عليهما مباشرة مع المالك</li><li>لا يتم دفع أو تحصيل الإيجار عبر غرفة</li></ul></section>
+      <section className="detail-block"><span className="eyebrow">حالة التحقق</span><h2>المالك والعقار منفصلان</h2><div className="verify-row"><VerifyChip ok={listing.verified} label="العقار"/><VerifyChip ok={null} label="هوية المالك"/></div><p className="muted-note">توثيق العقار لا يعني توثيق هوية المالك. حالة المالك غير متوفرة في البيانات الحالية، ولا نطلب صور هوية أو فيديو بشكل افتراضي.</p></section>
+    </div><aside className="inquiry-card"><span className="eyebrow">مناسب إلك؟</span><div className="detail-price"><b>{money(listing.priceJod)} <small>د.أ</small></b><span>إيجار {pricePeriod[listing.pricePeriod]}</span></div><div className="inquiry-rule"/>
       {listing.isSample ? <div className="sample-inquiry-note" data-testid={`status-sample-inquiry-${listing.id}`}><span className="state-icon"><CircleHelp size={20}/></span><b>هذا مثال توضيحي، مش عرض حقيقي.</b><p>ما بتقدر تبعث استفسار عن هالإعلان.</p></div>
         : sent ? <div className="sent-note" data-testid="status-inquiry-sent"><span><Check size={18}/></span><b>وصلت رسالتك!</b><p>المالك رح يتواصل معك قريب.</p></div>
         : <><Show when="signed-in"><form onSubmit={submit}>
@@ -548,6 +525,11 @@ function ClerkRoutes() {
         <Route path="/" component={HomePage}/>
         <Route path="/listings" component={ListingSearchPage}/>
         <Route path="/listings/:listingId" component={ListingDetailPage}/>
+        <Route path="/buy" component={SalesPage}/>
+        <Route path="/buy/:saleId" component={SaleDetailPage}/>
+        <Route path="/roommates" component={RoommatesPage}/>
+        <Route path="/vision" component={VisionPage}/>
+        <Route path="/vision/:slug" component={FuturePreviewPage}/>
         <Route path="/favorites" component={FavoritesPage}/>
         <Route path="/owner" component={OwnerDashboardPage}/>
         <Route path="/owner/listings/new" component={NewListingPage}/>

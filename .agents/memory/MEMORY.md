@@ -1,0 +1,1 @@
+- [Product concept scope](product-concept.md) — GHORFA is a visual concept; show all envisioned features without enabling financial transactions.
