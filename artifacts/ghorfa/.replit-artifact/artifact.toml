@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "GHORFA | غرفة"
+description = "A warm, Arabic-first Jordan housing marketplace for finding rooms, apartments, and student housing. Browse and filter rental listings, save favorites, inspect property details, and manage owner listings through a scalable platform foundation."
+version = "1.0.0"
+id = "artifacts/ghorfa"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22967
+
+[services.development]
+run = "pnpm --filter @workspace/ghorfa run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/ghorfa", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/ghorfa/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22967"
+BASE_PATH = "/"

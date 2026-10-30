@@ -3,13 +3,17 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: GHORFA Jordan housing marketplace API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: listings
+  - name: account
+  - name: inquiries
+  - name: Storage
+    description: Object storage upload and serving endpoints.
 paths:
   /healthz:
     get:
@@ -24,6 +28,251 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /listings:
+    get:
+      operationId: listListings
+      tags: [listings]
+      summary: Search rental listings
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: city
+          in: query
+          schema: { type: string }
+        - name: area
+          in: query
+          schema: { type: string }
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [room, shared_room, apartment, shared_apartment, student_housing]
+        - name: maxPrice
+          in: query
+          schema: { type: number, minimum: 0 }
+        - name: furnished
+          in: query
+          schema: { type: boolean }
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [recommended, price_asc, price_desc]
+            default: recommended
+      responses:
+        "200":
+          description: Matching rental listings
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Listing" }
+    post:
+      operationId: createListing
+      tags: [listings]
+      summary: Create a rental listing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ListingInput" }
+      responses:
+        "201":
+          description: Created listing
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Listing" }
+  /listings/{listingId}:
+    parameters:
+      - name: listingId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: getListing
+      tags: [listings]
+      summary: Get a rental listing
+      responses:
+        "200":
+          description: Rental listing
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Listing" }
+        "404": { description: Listing not found }
+    patch:
+      operationId: updateListing
+      tags: [listings]
+      summary: Update an owned rental listing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ListingUpdate" }
+      responses:
+        "200":
+          description: Updated listing
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Listing" }
+        "404": { description: Listing not found }
+    delete:
+      operationId: deleteListing
+      tags: [listings]
+      summary: Delete an owned rental listing
+      responses:
+        "204": { description: Listing deleted }
+        "404": { description: Listing not found }
+  /me/listings:
+    get:
+      operationId: getMyListings
+      tags: [account]
+      summary: Get listings owned by the signed-in user
+      responses:
+        "200":
+          description: Owner listings
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Listing" }
+  /me/dashboard:
+    get:
+      operationId: getOwnerDashboard
+      tags: [account]
+      summary: Get owner dashboard overview
+      responses:
+        "200":
+          description: Owner listing summary
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OwnerDashboard" }
+  /me/inquiries:
+    get:
+      operationId: getMyInquiries
+      tags: [account]
+      summary: Get inquiries received on owned listings
+      responses:
+        "200":
+          description: Owner inbox
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Inquiry" }
+  /me/favorites:
+    get:
+      operationId: getMyFavorites
+      tags: [account]
+      summary: Get saved listings
+      responses:
+        "200":
+          description: Saved listings
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Listing" }
+  /me/favorites/{listingId}:
+    parameters:
+      - name: listingId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    put:
+      operationId: saveFavorite
+      tags: [account]
+      summary: Save a listing
+      responses:
+        "204": { description: Listing saved }
+    delete:
+      operationId: removeFavorite
+      tags: [account]
+      summary: Remove a saved listing
+      responses:
+        "204": { description: Listing removed from saved listings }
+  /listings/{listingId}/inquiries:
+    parameters:
+      - name: listingId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: createInquiry
+      tags: [inquiries]
+      summary: Send a rental inquiry to the owner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InquiryInput" }
+      responses:
+        "201":
+          description: Inquiry sent
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Inquiry" }
+        "404": { description: Listing not found }
+  /storage/uploads/request-url:
+    post:
+      operationId: requestUploadUrl
+      tags: [Storage]
+      summary: Request an image upload URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UploadUrlRequest" }
+      responses:
+        "200":
+          description: Presigned upload URL generated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UploadUrlResponse" }
+        "400":
+          description: Invalid upload metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+        "401":
+          description: Sign-in required
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+  /storage/public-objects/{filePath}:
+    get:
+      operationId: getPublicObject
+      tags: [Storage]
+      summary: Serve a public stored asset
+      parameters:
+        - name: filePath
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Public object content
+          content:
+            "*/*":
+              schema: { type: string, format: binary }
+        "404": { description: File not found }
+  /storage/objects/{objectPath}:
+    get:
+      operationId: getStorageObject
+      tags: [Storage]
+      summary: Serve a property image
+      parameters:
+        - name: objectPath
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Stored object content
+          content:
+            "*/*":
+              schema: { type: string, format: binary }
+        "404": { description: Object not found }
 components:
   schemas:
     HealthStatus:
@@ -33,4 +282,125 @@ components:
           type: string
       required:
         - status
+    Listing:
+      type: object
+      required: [id, title, description, type, priceJod, pricePeriod, city, area, address, bedrooms, bathrooms, accommodates, furnished, amenities, images, available, verified, isSample, ownerName, rating, reviewCount, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        description: { type: string }
+        type:
+          type: string
+          enum: [room, shared_room, apartment, shared_apartment, student_housing]
+        priceJod: { type: number }
+        pricePeriod:
+          type: string
+          enum: [day, week, month]
+        city: { type: string }
+        area: { type: string }
+        address: { type: string }
+        latitude: { type: [number, "null"] }
+        longitude: { type: [number, "null"] }
+        bedrooms: { type: integer }
+        bathrooms: { type: integer }
+        sizeSqm: { type: ["integer", "null"] }
+        accommodates: { type: integer }
+        furnished: { type: boolean }
+        amenities:
+          type: array
+          items: { type: string }
+        images:
+          type: array
+          items: { type: string }
+        available: { type: boolean }
+        verified: { type: boolean }
+        isSample: { type: boolean }
+        ownerName: { type: string }
+        rating: { type: number }
+        reviewCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+    ListingInput:
+      type: object
+      required: [title, description, type, priceJod, pricePeriod, city, area, address, bedrooms, bathrooms, accommodates, furnished, amenities, images]
+      properties:
+        title: { type: string, minLength: 5, maxLength: 120 }
+        description: { type: string, minLength: 20, maxLength: 5000 }
+        type:
+          type: string
+          enum: [room, shared_room, apartment, shared_apartment, student_housing]
+        priceJod: { type: number, minimum: 1 }
+        pricePeriod:
+          type: string
+          enum: [day, week, month]
+        city: { type: string, minLength: 2 }
+        area: { type: string, minLength: 2 }
+        address: { type: string, minLength: 2 }
+        latitude: { type: ["number", "null"] }
+        longitude: { type: ["number", "null"] }
+        bedrooms: { type: integer, minimum: 0 }
+        bathrooms: { type: integer, minimum: 0 }
+        sizeSqm: { type: ["integer", "null"], minimum: 0 }
+        accommodates: { type: integer, minimum: 1 }
+        furnished: { type: boolean }
+        amenities:
+          type: array
+          items: { type: string }
+        images:
+          type: array
+          items: { type: string }
+    ListingUpdate:
+      type: object
+      properties:
+        title: { type: string, minLength: 5, maxLength: 120 }
+        description: { type: string, minLength: 20, maxLength: 5000 }
+        priceJod: { type: number, minimum: 1 }
+        pricePeriod:
+          type: string
+          enum: [day, week, month]
+        available: { type: boolean }
+    OwnerDashboard:
+      type: object
+      required: [activeListings, totalViews, inquiries]
+      properties:
+        activeListings: { type: integer }
+        totalViews: { type: integer }
+        inquiries: { type: integer }
+    InquiryInput:
+      type: object
+      required: [message, contactEmail]
+      properties:
+        message: { type: string, minLength: 10, maxLength: 2000 }
+        contactEmail: { type: string, format: email }
+    Inquiry:
+      type: object
+      required: [id, listingId, listingTitle, message, contactEmail, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        listingId: { type: string, format: uuid }
+        listingTitle: { type: string }
+        message: { type: string }
+        contactEmail: { type: string, format: email }
+        createdAt: { type: string, format: date-time }
+    UploadUrlRequest:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 255 }
+        size: { type: integer, minimum: 1, maximum: 8388608 }
+        contentType:
+          type: string
+          enum: [image/jpeg, image/png, image/webp]
+    UploadUrlResponse:
+      type: object
+      required: [uploadURL, objectPath]
+      properties:
+        uploadURL: { type: string, format: uri }
+        objectPath: { type: string }
+        metadata:
+          $ref: "#/components/schemas/UploadUrlRequest"
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
 
