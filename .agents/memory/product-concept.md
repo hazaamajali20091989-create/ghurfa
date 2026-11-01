@@ -2,16 +2,14 @@
 name: GHORFA concept scope
 description: User-defined prototype scope, privacy boundaries, and expansion order.
 ---
-The user wants a visual, interactive representation of their vision, not a production-ready marketplace. New capabilities may be clearly labelled simulations while existing working features are retained.
+The user now wants GHORFA prepared for full market launch, with rentals, student/roommate matching, sales, hotels and short stays, housing services, and investment as operating product areas rather than roadmap-only previews. Monetization includes paid featured listings and payment to reveal the seller's phone number. The user asked for a task list first and has not approved code changes.
 
-**Why:** The user explicitly clarified that all envisioned capabilities should be visible even if not ready for operation.
+**Why:** The user explicitly changed the target from a visual concept to a complete market-ready product.
 
-**How to apply:** Prioritize accessible concept journeys and honest demo/future labels over adding production infrastructure. Match the supplied navy doorway-brand reference.
+**How to apply:** Treat all named areas as the target product scope. Keep the user's no-rent-collection boundary; investment funds remain inactive until appropriate legal, financial, and regulatory review. Distinguish paid contact reveal and featured-listing fees from rent or investment payments.
 
-Expansion order is student housing/rentals with roommate matching, sales, hotels/short stays, housing-related services, then investment after legal and financial review. Roommate conversations require mutual consent, with block/report options.
+The user's team is responsible for owner/property verification and handling reports. Roommate conversations require mutual consent, with block/report options. Do not require ID photos or video by default; minimize sensitive data.
 
-No rent collection or investment fundraising in the initial version. Investment previews must remain inactive pending appropriate legal/financial review. Never require ID photographs or videos by default; minimize sensitive data.
+**Why:** These are explicit product, monetization, safety, and privacy decisions from the user.
 
-**Why:** These are explicit product and privacy boundaries set by the user.
-
-**How to apply:** Preserve these boundaries in future UI, copy, roadmap, and backend work unless the user explicitly changes the scope.
+**How to apply:** Preserve these constraints in implementation and launch planning unless the user explicitly changes them.
