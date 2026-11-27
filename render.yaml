@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: ghorfa-investor-demo
+    runtime: static
+    buildCommand: python3 artifacts/ghorfa-investor-demo/build.py
+    staticPublishPath: artifacts/ghorfa-investor-demo/dist

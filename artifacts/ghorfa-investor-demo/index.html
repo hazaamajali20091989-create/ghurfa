@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#183c59" />
+    <meta
+      name="description"
+      content="غرفة — تصور أولي لمنصة أردنية تساعدك تلاقي مطرحك."
+    />
+    <title>غُرفة | مطرحك أقرب</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="demo-banner">
+      <span class="demo-dot" aria-hidden="true"></span>
+      نموذج تصوّري للمستثمرين — الإعلانات والمعلومات المعروضة تجريبية
+    </div>
+
+    <header class="site-header">
+      <a class="brand" href="#home" aria-label="غرفة، الصفحة الرئيسية">
+        <img src="./assets/logo.svg" alt="" width="42" height="42" />
+        <span>غُرفة<small>GHORFA</small></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="فتح القائمة">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="main-nav" id="main-nav" aria-label="التنقل الرئيسي">
+        <a href="#home">الرئيسية</a>
+        <a href="#listings">اكتشف السكن</a>
+        <a href="#about">عن غرفة</a>
+        <a href="#vision">الفكرة القادمة</a>
+      </nav>
+      <a class="header-cta" href="#listings">استكشف النموذج <span aria-hidden="true">←</span></a>
+    </header>
+
+    <main>
+      <section class="hero" id="home">
+        <div class="hero-image" role="img" aria-label="إطلالة مسائية على عمّان"></div>
+        <div class="hero-content">
+          <div class="eyebrow"><span></span> فكرة أردنية، لمطرح يشبهك</div>
+          <h1>كل بداية<br />إلها <em>مطرح.</em></h1>
+          <p>
+            غرفة تصور أولي لمنصة تجمع خيارات السكن ورفقاء السكن في مكان واحد،
+            وتسهّل على كل شخص يلاقي المساحة المناسبة إله.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-light" href="#listings">شوف شكل المنصة <span aria-hidden="true">←</span></a>
+            <a class="button button-quiet" href="#about">اعرف الفكرة</a>
+          </div>
+          <div class="hero-footnote"><span></span> تجربة عرض — لا حجوزات ولا معاملات فعلية</div>
+        </div>
+        <div class="hero-note">
+          <div class="note-icon">غ</div>
+          <div><strong>غُرفة</strong><span>من الأردن، وإلك.</span></div>
+          <span class="note-arrow" aria-hidden="true">↙</span>
+        </div>
+      </section>
+
+      <section class="intro-strip" aria-label="ملخص الفكرة">
+        <p>منصة واحدة، وخيارات أقرب لمطرحك.</p>
+        <div class="intro-points">
+          <span><i>01</i> سكن طلابي</span>
+          <span><i>02</i> سكن مشترك</span>
+          <span><i>03</i> خيارات أوضح</span>
+        </div>
+      </section>
+
+      <section class="section listings-section" id="listings">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">جولة سريعة</span>
+            <h2>تخيّل مطرحك الجاي</h2>
+            <p>أمثلة توضيحية بتفرجيك كيف ممكن تظهر خيارات السكن.</p>
+          </div>
+          <span class="sample-stamp"><span></span> بيانات تجريبية</span>
+        </div>
+
+        <div class="filter-row" role="group" aria-label="تصفية الأمثلة حسب المدينة">
+          <span>تصفّح أمثلة من:</span>
+          <button class="filter-button is-active" type="button" data-city="all" aria-pressed="true">كل المدن</button>
+          <button class="filter-button" type="button" data-city="amman" aria-pressed="false">عمّان</button>
+          <button class="filter-button" type="button" data-city="irbid" aria-pressed="false">إربد</button>
+          <span class="results-count" aria-live="polite"></span>
+        </div>
+
+        <div class="listing-grid">
+          <article class="listing-card" data-city="amman">
+            <div class="listing-image">
+              <img src="./assets/listings/shared-apartment.jpg" alt="صورة توضيحية لشقة مشتركة" />
+              <span class="listing-label">مثال توضيحي</span>
+              <span class="listing-type">سكن مشترك</span>
+            </div>
+            <div class="listing-body">
+              <div class="listing-location"><span aria-hidden="true">⌖</span> عمّان <b>·</b> الجبيهة</div>
+              <h3>شقة قريبة من الجامعة الأردنية</h3>
+              <div class="listing-details"><span>غرفتان</span><span>مفروشة</span><span>للطلاب</span></div>
+              <div class="listing-bottom"><strong>١٦٠ <small>د.أ / شهرياً</small></strong><span>سعر تجريبي</span></div>
+            </div>
+          </article>
+
+          <article class="listing-card" data-city="irbid">
+            <div class="listing-image">
+              <img src="./assets/listings/student-bedroom.jpg" alt="صورة توضيحية لغرفة طالب" />
+              <span class="listing-label">مثال توضيحي</span>
+              <span class="listing-type">غرفة خاصة</span>
+            </div>
+            <div class="listing-body">
+              <div class="listing-location"><span aria-hidden="true">⌖</span> إربد <b>·</b> الحي الجنوبي</div>
+              <h3>غرفة هادئة قريبة من اليرموك</h3>
+              <div class="listing-details"><span>غرفة خاصة</span><span>إنترنت</span><span>للطلاب</span></div>
+              <div class="listing-bottom"><strong>١١٠ <small>د.أ / شهرياً</small></strong><span>سعر تجريبي</span></div>
+            </div>
+          </article>
+
+          <article class="listing-card" data-city="amman">
+            <div class="listing-image">
+              <img src="./assets/listings/private-room.jpg" alt="صورة توضيحية لمساحة سكن" />
+              <span class="listing-label">مثال توضيحي</span>
+              <span class="listing-type">استوديو</span>
+            </div>
+            <div class="listing-body">
+              <div class="listing-location"><span aria-hidden="true">⌖</span> عمّان <b>·</b> تلاع العلي</div>
+              <h3>استوديو صغير بتصميم عملي</h3>
+              <div class="listing-details"><span>مفروش</span><span>مطبخ صغير</span><span>قريب من الخدمات</span></div>
+              <div class="listing-bottom"><strong>٢٢٠ <small>د.أ / شهرياً</small></strong><span>سعر تجريبي</span></div>
+            </div>
+          </article>
+        </div>
+        <p class="listing-disclaimer">الأماكن والأسعار والصور في هذه الصفحة أمثلة للعرض، وليست إعلانات عقارية حقيقية.</p>
+      </section>
+
+      <section class="about-section" id="about">
+        <div class="about-copy">
+          <span class="section-kicker">الفكرة ببساطة</span>
+          <h2>السكن مش بس عنوان.<br /><em>هو بداية حكاية.</em></h2>
+          <p>
+            بدأنا من احتياج واضح: البحث عن سكن مناسب ممكن يكون متعب ومشتت.
+            غرفة هي تصور لمنصة أردنية ترتّب الخيارات وتقرّب الناس من مطرحهم.
+          </p>
+          <a class="text-link" href="#vision">شوف التصوّر القادم <span aria-hidden="true">←</span></a>
+        </div>
+        <div class="idea-list">
+          <article><span>01</span><div><h3>خيارات سكن أوضح</h3><p>تفاصيل أساسية بمكان واحد، عشان تقارن بسهولة.</p></div><b aria-hidden="true">↙</b></article>
+          <article><span>02</span><div><h3>رفقاء سكن أقرب</h3><p>تصوّر يساعد الطلاب يلاقوا ناس يناسبهم السكن معهم.</p></div><b aria-hidden="true">↙</b></article>
+          <article><span>03</span><div><h3>تجربة محلية</h3><p>فكرة معمولة لتفهم احتياج السكن بالأردن.</p></div><b aria-hidden="true">↙</b></article>
+        </div>
+      </section>
+
+      <section class="roadmap-section" id="vision">
+        <div class="section-heading roadmap-heading">
+          <div>
+            <span class="section-kicker">من الفكرة للخطوة الجاية</span>
+            <h2>تصوّر غرفة يتوسّع</h2>
+          </div>
+          <p>خارطة طريق أولية — التفاصيل قابلة للتطوير بعد دراسة السوق والاستثمار.</p>
+        </div>
+        <div class="roadmap-grid">
+          <article><span class="phase-number">01</span><span class="phase-status status-now">نقطة البداية</span><h3>الإيجار والسكن الطلابي</h3><p>تنظيم فكرة البحث عن السكن وعرض الخيارات.</p></article>
+          <article><span class="phase-number">02</span><span class="phase-status status-next">تصوّر لاحق</span><h3>رفقاء السكن</h3><p>استكشاف طرق لمساعدة الطلاب على السكن المشترك.</p></article>
+          <article><span class="phase-number">03</span><span class="phase-status status-later">قيد الدراسة</span><h3>خدمات مرتبطة بالسكن</h3><p>أفكار مستقبلية مثل النقل والصيانة والخدمات.</p></article>
+        </div>
+      </section>
+
+      <section class="closing-cta">
+        <img src="./assets/logo.svg" width="46" height="46" alt="" />
+        <div><span>من الأردن، وإلك.</span><h2>غُرفة — مطرحك أقرب.</h2></div>
+        <a class="button button-light" href="#home">ارجع للبداية <span aria-hidden="true">↑</span></a>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="#home"><img src="./assets/logo.svg" alt="" width="36" height="36" /><span>غُرفة<small>GHORFA</small></span></a>
+      <p>نموذج عرض تصوّري. لا يوجد تسجيل دخول أو تواصل أو حجز أو دفع فعلي.</p>
+      <span>© غرفة — الأردن</span>
+    </footer>
+  </body>
+</html>
